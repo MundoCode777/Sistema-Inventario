@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventario - Halloween</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐾 Sistema de Inventario 💕</h1>
+            <p>Gestiona tu inventario de forma eficiente</p>
+        </div>
+
+        <nav class="nav">
+            <button class="nav-btn active" onclick="showSection('dashboard')">📊 Dashboard</button>
+            <button class="nav-btn" onclick="showSection('add-product')">➕ Agregar Producto</button>
+            <button class="nav-btn" onclick="showSection('inventory')">📋 Inventario</button>
+            <button class="nav-btn" onclick="showSection('stock')">📦 Control de Stock</button>
+            <button class="nav-btn" onclick="showSection('history')">📜 Historial</button>
+        </nav>
+
+        <div class="content">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section active">
+                <h2>Dashboard</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Productos</h3>
+                        <div class="value" id="totalProducts">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Ganancias Totales</h3>
+                        <div class="value" id="totalProfits">$0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Productos Vendidos</h3>
+                        <div class="value" id="totalSold">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Stock Bajo</h3>
+                        <div class="value" id="lowStock">0</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-success" onclick="exportToExcel()">📊 Exportar Todo a Excel</button>
+                    <button class="btn btn-info" onclick="exportSalesToExcel()">💰 Exportar Solo Ventas</button>
+                </div>
+            </div>
+
+            <!-- Add Product Section -->
+            <div id="add-product" class="section">
+                <h2>Agregar Nuevo Producto</h2>
+                <form id="productForm">
+                    <div class="form-group">
+                        <label>Nombre del Producto</label>
+                        <input type="text" id="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción</label>
+                        <textarea id="productDescription" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <input type="text" id="productCategory">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio de Compra ($)</label>
+                        <input type="number" id="purchasePrice" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Precio de Venta ($)</label>
+                        <input type="number" id="salePrice" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Cantidad Inicial</label>
+                        <input type="number" id="initialStock" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Mínimo (Alerta)</label>
+                        <input type="number" id="minStock" value="5">
+                    </div>
+                    <div class="form-group">
+                        <label>Foto del Producto</label>
+                        <input type="file" id="productImage" accept="image/*" onchange="previewImage(event)">
+                        <div class="image-preview" id="imagePreview">
+                            <span>Sin imagen</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Agregar Producto</button>
+                </form>
+            </div>
+
+            <!-- Inventory Section -->
+            <div id="inventory" class="section">
+                <h2>Inventario de Productos</h2>
+                <div class="search-box">
+                    <input type="text" id="searchInventory" placeholder="🔍 Buscar productos..." onkeyup="filterInventory()">
+                </div>
+                <button class="btn btn-success" onclick="exportInventoryToExcel()" style="margin-bottom: 15px;">
+                    📊 Exportar Inventario a Excel
+                </button>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Foto</th>
+                                <th>Nombre</th>
+                                <th>Categoría</th>
+                                <th>Stock</th>
+                                <th>P. Compra</th>
+                                <th>P. Venta</th>
+                                <th>Ganancia</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Stock Control Section -->
+            <div id="stock" class="section">
+                <h2>Control de Stock</h2>
+                <div class="alert alert-danger" id="lowStockAlert" style="display:none;"></div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Stock Actual</th>
+                                <th>Stock Mínimo</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stockTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- History Section -->
+            <div id="history" class="section">
+                <h2>Historial de Movimientos</h2>
+                <div class="button-group">
+                    <button class="btn btn-success" onclick="exportHistoryToExcel()">📊 Exportar Historial</button>
+                    <button class="btn btn-info" onclick="exportSalesToExcel()">💰 Exportar Ventas</button>
+                </div>
+                <div id="historyList" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sell Modal -->
+    <div id="sellModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Vender Producto</h3>
+                <button class="close-modal" onclick="closeSellModal()">&times;</button>
+            </div>
+            <form id="sellForm">
+                <input type="hidden" id="sellProductId">
+                <div class="form-group">
+                    <label>Producto: <span id="sellProductName"></span></label>
+                </div>
+                <div class="form-group">
+                    <label>Stock Disponible: <span id="sellProductStock"></span></label>
+                </div>
+                <div class="form-group">
+                    <label>Cantidad a Vender</label>
+                    <input type="number" id="sellQuantity" min="1" required>
+                </div>
+                <button type="submit" class="btn btn-success">Confirmar Venta</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Restock Modal -->
+    <div id="restockModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Reabastecer Producto</h3>
+                <button class="close-modal" onclick="closeRestockModal()">&times;</button>
+            </div>
+            <form id="restockForm">
+                <input type="hidden" id="restockProductId">
+                <div class="form-group">
+                    <label>Producto: <span id="restockProductName"></span></label>
+                </div>
+                <div class="form-group">
+                    <label>Cantidad a Agregar</label>
+                    <input type="number" id="restockQuantity" min="1" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Confirmar Reabastecimiento</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Stock Modal -->
+    <div id="addStockModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Agregar Stock al Producto</h3>
+                <button class="close-modal" onclick="closeAddStockModal()">&times;</button>
+            </div>
+            <form id="addStockForm">
+                <input type="hidden" id="addStockProductId">
+                <div class="form-group">
+                    <label>Producto: <span id="addStockProductName"></span></label>
+                </div>
+                <div class="form-group">
+                    <label>Stock Actual: <span id="addStockProductCurrent"></span></label>
+                </div>
+                <div class="form-group">
+                    <label>Cantidad a Agregar</label>
+                    <input type="number" id="addStockQuantity" min="1" required>
+                </div>
+                <button type="submit" class="btn btn-warning">✅ Agregar Stock</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
